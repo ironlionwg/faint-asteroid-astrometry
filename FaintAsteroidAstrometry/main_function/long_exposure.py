@@ -46,7 +46,8 @@ def long_exposure_extract(fit_path, fit_name, horizon_file_pd:HorizonFile,
                           scale_low_am: float, scale_high_am: float, 
                           astrometry_radius_deg: float, gaia_radius_am: float,
                           criterion_d,criterion_n=151,
-                          generate_sim=True,using_astrometry=True):
+                          generate_sim=True,using_astrometry=True,
+                          input_gaia_data: bool = False, gaia_query_data=None):
     '''
     Function :
                 提取小行星跟踪模式下长时间曝光的图像信息
@@ -97,14 +98,23 @@ def long_exposure_extract(fit_path, fit_name, horizon_file_pd:HorizonFile,
         streak_fit.generate_the_sim_fit(x_center_list, y_center_list, amplitude_list)
     if using_astrometry:
         # ++++++++++++++++++++++++++++++++++++++++ 生成背景恒星的信息 ++++++++++++++++++++++++++++++++++++++++
-        streak_fit.generate_bkg_star_info(ra_deg_asteroid_prior, dec_deg_asteroid_prior,
+        gaia_query_data_new = streak_fit.generate_bkg_star_info(ra_deg_asteroid_prior, dec_deg_asteroid_prior,
                                           scale_low_am=scale_low_am, scale_high_am=scale_high_am, 
-                                          astrometry_radius_deg=astrometry_radius_deg, gaia_radius_am=gaia_radius_am)
+                                          astrometry_radius_deg=astrometry_radius_deg, gaia_radius_am=gaia_radius_am,
+                                          input_gaia_data= input_gaia_data, gaia_query_data=gaia_query_data)
         path_now = os.getcwd()
         gaia_cross_csv_file_name = "%s_cross_gaia_result.csv"%(fit_name.split(".")[0])
         os.chdir(streak_fit.sim_fit_path)
+        if not os.path.exists("../output_file/"):
+            os.makedirs("../output_file")
         os.system("cp %s ../output_file/"%(gaia_cross_csv_file_name))
         os.chdir(path_now)
+        
+    if using_astrometry:
+        return gaia_query_data_new
+    else:
+        print("For %s do not use 'using_astrometry' function, no gaia_query_data return!"%(streak_fit.fit_path_name))
+        return None
 
 
 

@@ -1,8 +1,8 @@
 '''
 Author: ironlionwgHH huanghao_bnu@163.com
 Date: 2023-09-12 14:55:43
-LastEditors: ironlionwgHH huanghao_bnu@163.com
-LastEditTime: 2024-05-16 20:26:39
+LastEditors: HuangHao ironlionwg@outlook.com
+LastEditTime: 2024-08-11 22:54:03
 FilePath: /asteroid_observe/src/ccd_astrometry/_streak_process.py
 Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 '''
@@ -521,7 +521,9 @@ class streak_image():
     Warning  :
                 
     '''
-    def generate_bkg_star_info(self, asteroid_ra_prior_deg, asteroid_dec_prior_deg, scale_low_am, scale_high_am, astrometry_radius_deg, gaia_radius_am):
+    def generate_bkg_star_info(self, asteroid_ra_prior_deg, asteroid_dec_prior_deg, 
+                               scale_low_am, scale_high_am, astrometry_radius_deg, gaia_radius_am,
+                               input_gaia_data=False, gaia_query_data = None ):
         # # ++++++++++++++++++++++++++++++++++++++++ 使用Astrometry进行提取并生成背景星交叉星表 ++++++++++++++++++++++++++++++++++++++++
         path_this_file = os.getcwd()
         # ========== 转换工作路径 ==========
@@ -538,8 +540,10 @@ class streak_image():
         corr_file_test = corr_file(corr_file_path=os.path.join(self.sim_fit_path, "astrometry_net_output/"),
                                    corr_file_name=self.sim_fit_name.split(".")[0]+".corr")
         # corr_array = corr_file_test.generate_corr_array()
-        corr_file_test.cross_corr_gaia(asteroid_ra_prior_deg,asteroid_dec_prior_deg,gaia_radius_am, self.cross_gaia_path_name, self.observed_jd,
-                                       input_gaia_data=False)
+        gaia_query_data =  corr_file_test.cross_corr_gaia(asteroid_ra_prior_deg,asteroid_dec_prior_deg,gaia_radius_am, self.cross_gaia_path_name, self.observed_jd,
+                                       input_gaia_data=input_gaia_data, gaia_query_data_input=gaia_query_data)
+        
+        return gaia_query_data
 
     
     '''

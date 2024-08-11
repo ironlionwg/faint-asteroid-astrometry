@@ -2,8 +2,8 @@
 Author: 
 ironlionwgHH huanghao_bnu@163.com
 Date: 2024-03-12 17:28:50
-LastEditors: ironlionwgHH huanghao_bnu@163.com
-LastEditTime: 2024-05-22 16:19:31
+LastEditors: HuangHao ironlionwg@outlook.com
+LastEditTime: 2024-08-12 00:36:11
 Description: 
         用于对短时曝光图像的叠加和天体测量计算
 Copyright (c) 2024 by ironlionwgHH huanghao_bnu@163.com, All Rights Reserved. 
@@ -276,7 +276,7 @@ def stack_short_exp(fit_num_list, fit_file_path, horizon_file,fit_name_no_suffix
                                             astrometry_net_gaia_judge=False,
                                             input_gaia_data_judge=False)
         x_int = int(x); y_int = int(y)
-        print(__name__,"fit_num:%d, int_x:%d, int_y:%d, ra:%.5f, dec:%.5f"%(fit_num,x_int, y_int, ra_deg, dec_deg))
+        # print(__name__,"fit_num:%d, int_x:%d, int_y:%d, ra:%.5f, dec:%.5f"%(fit_num,x_int, y_int, ra_deg, dec_deg))
         fit_hdul = fits.open(os.path.join(fit_file_path, "%s.fit")%(fit_name_no_suffix))
         fit_data_small = fit_hdul[0].data[y_int-100:y_int+100, x_int-100:x_int+100]
         # print(np.shape(fit_data_small))
@@ -336,12 +336,11 @@ def calculate_ra_dec_difference_mpc_report(fit_num_list, fit_file_path, horizon_
                                             fit_file_path=fit_file_path,
                                             astrometry_net_gaia_judge=False,
                                             input_gaia_data_judge=False)
-        
         x_new = x + dx_pixel
         y_new = y + dy_pixel
         ra_new_deg, dec_new_deg = distrotion_xy2spherical(xy2standard_const_array_3order, plate_model_order, x_new, y_new,
                                                           ra_deg_center, dec_deg_center)
-        # print(ra_deg, ra_new_deg)
+        # print("\n\n",ra_new_deg, ra_new_deg)
         # ++++++++++++++++++++++++++++++++++++++++ 给出图像时间 ++++++++++++++++++++++++++++++++++++++++
         observe_fit = fit_hh(fit_file_path=fit_file_path, fit_file_name="%s.fit"%(fit_name_no_suffix))
         # 拍摄时间
@@ -707,6 +706,7 @@ def stack_and_mpc_output(fit_num_list_list:list, fit_file_path:str, sb_horizon_f
     T_bkg_times = kwargs.get('mm_T_bkg_times', 1)
     
     mpc_line_list = []
+    
     for fit_num_list in fit_num_list_list:
         print((("               STACK ID from %d to %d               "%(fit_num_list[0], fit_num_list[-1])).\
                center(OUTPUT_CENTER_LENGTH,"=")).center(OUTPUT_CENTER_LENGTH+50," "))
