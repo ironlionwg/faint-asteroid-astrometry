@@ -2,7 +2,7 @@
  * @Author: HuangHao ironlionwg@outlook.com
  * @Date: 2023-11-09 19:33:37
  * @LastEditors: HuangHao ironlionwg@outlook.com
- * @LastEditTime: 2024-08-07 17:24:17
+ * @LastEditTime: 2024-08-12 02:19:56
  * @Description: 
  * 
  * Copyright (c) 2023 by HuangHao ironlionwg@outlook.com, All Rights Reserved. 
@@ -10,7 +10,5 @@
 1. main file (_*) for main function.
 2. test file (test_*) for test use and follow-up expand function.
 
-git commit:
-    git add FaintAsteroidAstrometry/* README version_description.md LICENSE.txt
-    git commit -m "Description"
+
 

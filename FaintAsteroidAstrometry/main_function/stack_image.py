@@ -3,7 +3,7 @@ Author:
 ironlionwgHH huanghao_bnu@163.com
 Date: 2024-03-12 17:28:50
 LastEditors: HuangHao ironlionwg@outlook.com
-LastEditTime: 2024-08-12 00:36:11
+LastEditTime: 2024-08-12 01:33:47
 Description: 
         用于对短时曝光图像的叠加和天体测量计算
 Copyright (c) 2024 by ironlionwgHH huanghao_bnu@163.com, All Rights Reserved. 
@@ -325,7 +325,8 @@ def stack_short_exp(fit_num_list, fit_file_path, horizon_file,fit_name_no_suffix
     
     pass
 
-def calculate_ra_dec_difference_mpc_report(fit_num_list, fit_file_path, horizon_file, dx_pixel, dy_pixel,fit_name_no_suffix_to_fill):
+def calculate_ra_dec_difference_mpc_report(fit_num_list, fit_file_path, horizon_file, dx_pixel, dy_pixel,fit_name_no_suffix_to_fill,
+                                           target_id: str, obs_code_id: str):
     for fit_num in fit_num_list[:1]:
         fit_name_no_suffix = fit_name_no_suffix_to_fill%(fit_num)
         
@@ -368,8 +369,12 @@ def calculate_ra_dec_difference_mpc_report(fit_num_list, fit_file_path, horizon_
         ra_h = int(ra_hms[0]); ra_m = int(ra_hms[1]); ra_s = ra_hms[2]
         dec_d = int(dec_dms[0]); dec_m = int(dec_dms[1]); dec_s = dec_dms[2]
         
-        mpc_report_line = "k9219        KC%04d %02d %9.6f%02d %02d %05.2f %+02d %02d %4.1f                      327"%\
-                          (year, month, day, ra_h, ra_m, ra_s, dec_d, dec_m, dec_s)
+        if len(fit_num_list) > 1:
+            mpc_report_line = "%5s        KC%04d %02d %9.6f%02d %02d %05.2f %+02d %02d %4.1f                      %3s"%\
+                            (target_id, year, month, day, ra_h, ra_m, ra_s, dec_d, dec_m, dec_s, obs_code_id)
+        else:
+            mpc_report_line = "%5s         C%04d %02d %9.6f%02d %02d %05.2f %+02d %02d %4.1f                      %3s"%\
+                            (target_id, year, month, day, ra_h, ra_m, ra_s, dec_d, dec_m, dec_s, obs_code_id)
         
         dracosd_as = (ra_new_deg - ra_deg_asteroid)*3600*np.cos(np.radians(dec_new_deg))
         ddec_as = (dec_new_deg - dec_deg_asteroid)*3600
@@ -677,7 +682,9 @@ class stack_sub_image():
 
 # ++++++++++++++++++++++++++++++++++++++++ 叠加 ++++++++++++++++++++++++++++++++++++++++
 def stack_and_mpc_output(fit_num_list_list:list, fit_file_path:str, sb_horizon_file:HorizonFile, 
-                         fit_name_no_suffix_to_fill:str, need_to_stack: bool=True, 
+                         fit_name_no_suffix_to_fill:str, 
+                         target_id: str, obs_code_id: str,
+                         need_to_stack: bool=True, 
                          manual_pix: bool = False, manual_x_pix: float = 0, manual_y_pix: float = 0,
                          **kwargs):
     '''
@@ -707,48 +714,56 @@ def stack_and_mpc_output(fit_num_list_list:list, fit_file_path:str, sb_horizon_f
     
     mpc_line_list = []
     
-    for fit_num_list in fit_num_list_list:
-        print((("               STACK ID from %d to %d               "%(fit_num_list[0], fit_num_list[-1])).\
-               center(OUTPUT_CENTER_LENGTH,"=")).center(OUTPUT_CENTER_LENGTH+50," "))
-        if need_to_stack:
-            stack_short_exp(fit_num_list, fit_file_path, sb_horizon_file,fit_name_no_suffix_to_fill)
+    log_file = os.path.join(fit_file_path, "astrometry_process_log_file.csv")
+    
+    with open(log_file, "w") as log_file:
+        for fit_num_list in fit_num_list_list:
+            print((("               STACK ID from %d to %d               "%(fit_num_list[0], fit_num_list[-1])).\
+                center(OUTPUT_CENTER_LENGTH,"=")).center(OUTPUT_CENTER_LENGTH+50," "))
+            log_file.write((("**STACK ID from %d to %d**\n"%(fit_num_list[0], fit_num_list[-1]))))
+            if need_to_stack:
+                stack_short_exp(fit_num_list, fit_file_path, sb_horizon_file,fit_name_no_suffix_to_fill)
 
-        # ++++++++++++++++++++++++++++++++++++++++ 使用modified方法提取结果 ++++++++++++++++++++++++++++++++++++++++
-        from astropy.table import QTable
-        stack_sub_fit_path = os.path.join(fit_file_path, "stack_image")
-        stack_sub_fit_name = "%d_%d_python_stack_small.fit"%(fit_num_list[0], fit_num_list[-1])
-        # ========== 输入图片信息并计算相关统计量 ==========
-        stacked_asteroid = stack_sub_image(stack_sub_fit_path, stack_sub_fit_name)
-        # ========== 步骤一：寻找peak point ==========
-        peak_tbl = QTable()
-        peak_tbl["x_peak"] = [100]; peak_tbl["y_peak"] = [100]; peak_tbl["peak_value"] = [1000]
-        # ========== 步骤二：寻找条纹并定心 ==========
-        x_center_list, y_center_list, amplitude_list = stacked_asteroid.find_streak_centroid(criterion_n=21, peak_tbl = peak_tbl, 
-                                                                                        extend_pixel=3, T_bkg_times=T_bkg_times)
+            # ++++++++++++++++++++++++++++++++++++++++ 使用modified方法提取结果 ++++++++++++++++++++++++++++++++++++++++
+            from astropy.table import QTable
+            stack_sub_fit_path = os.path.join(fit_file_path, "stack_image")
+            stack_sub_fit_name = "%d_%d_python_stack_small.fit"%(fit_num_list[0], fit_num_list[-1])
+            # ========== 输入图片信息并计算相关统计量 ==========
+            stacked_asteroid = stack_sub_image(stack_sub_fit_path, stack_sub_fit_name)
+            # ========== 步骤一：寻找peak point ==========
+            peak_tbl = QTable()
+            peak_tbl["x_peak"] = [100]; peak_tbl["y_peak"] = [100]; peak_tbl["peak_value"] = [1000]
+            # ========== 步骤二：寻找条纹并定心 ==========
+            x_center_list, y_center_list, amplitude_list = stacked_asteroid.find_streak_centroid(criterion_n=21, peak_tbl = peak_tbl, 
+                                                                                            extend_pixel=3, T_bkg_times=T_bkg_times)
+            
+            if manual_pix:
+                x_pix = manual_x_pix
+                y_pix = manual_y_pix
+            else:
+                x_pix = x_center_list[0]
+                y_pix = y_center_list[0]
+            # ========== 计算偏移量 ==========
+            x_bias = x_pix - 100
+            y_bias = y_pix - 100
+            d_racosdec_as, ddec_as, ra_new_deg, dec_new_deg, mpc_report_line =\
+                        calculate_ra_dec_difference_mpc_report(fit_num_list, fit_file_path, 
+                                                            sb_horizon_file, x_bias, y_bias,fit_name_no_suffix_to_fill,
+                                                            target_id=target_id, obs_code_id=obs_code_id)
+            # print(np.sqrt(d_racosdec_as**2 + ddec_as**2))
+            log_file.write("x = %6.2f, y = %6.2f, dra = %3.2f\", ddec = %3.2f\"\n"%
+                (x_pix, y_pix, d_racosdec_as, ddec_as))
+            log_file.write("%s\n"%(mpc_report_line))
+            print("x = %6.2f, y = %6.2f, dra = %3.2f\", ddec = %3.2f\"\n"%
+                (x_pix, y_pix, d_racosdec_as, ddec_as))
+            print("%s\n"%(mpc_report_line))
+            # print("ra_ast = %f, dec_ast = %f"%(ra_new_deg, dec_new_deg))
+            mpc_line_list.append(mpc_report_line)
         
-        if manual_pix:
-            x_pix = manual_x_pix
-            y_pix = manual_y_pix
-        else:
-            x_pix = x_center_list[0]
-            y_pix = y_center_list[0]
-        # ========== 计算偏移量 ==========
-        x_bias = x_pix - 100
-        y_bias = y_pix - 100
-        d_racosdec_as, ddec_as, ra_new_deg, dec_new_deg, mpc_report_line =\
-                    calculate_ra_dec_difference_mpc_report(fit_num_list, fit_file_path, 
-                                                        sb_horizon_file, x_bias, y_bias,fit_name_no_suffix_to_fill)
-        # print(np.sqrt(d_racosdec_as**2 + ddec_as**2))
-        print("x = %6.2f, y = %6.2f, dra = %3.2f\", ddec = %3.2f\""%
-            (x_pix, y_pix, d_racosdec_as, ddec_as))
-        print(mpc_report_line)
-        # print("ra_ast = %f, dec_ast = %f"%(ra_new_deg, dec_new_deg))
-        mpc_line_list.append(mpc_report_line)
-        
-        
-    for mpc_line in mpc_line_list:
-        # print(mpc_line)
-        pass
+        log_file.write("\n**All MPC report**\n")
+        for mpc_line in mpc_line_list:
+            log_file.write("%s\n"%(mpc_line))
+            pass
     
     pass
 
