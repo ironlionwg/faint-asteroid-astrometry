@@ -2,7 +2,7 @@
 Author: HuangHao ironlionwg@outlook.com
 Date: 2023-11-10 10:44:26
 LastEditors: HuangHao ironlionwg@outlook.com
-LastEditTime: 2024-12-10 15:03:14
+LastEditTime: 2025-04-01 15:47:30
 Description: 
 
 Copyright (c) 2023 by HuangHao ironlionwg@outlook.com, All Rights Reserved. 
@@ -21,7 +21,7 @@ import numpy as np
 from astropy.table import Table
 import pandas as pd
 
-from FaintAsteroidAstrometry.gaia._gaia import *
+from FaintAsteroidAstrometry.gaia.gaia import *
 
 '''
 Class    :

@@ -1,8 +1,8 @@
 '''
 Author: ironlionwgHH huanghao_bnu@163.com
 Date: 2023-06-08 15:02:04
-LastEditors: ironlionwgHH huanghao_bnu@163.com
-LastEditTime: 2023-11-14 10:47:44
+LastEditors: HuangHao ironlionwg@outlook.com
+LastEditTime: 2025-04-01 15:47:26
 FilePath: /asteroid_observe/src/fit/_fit_process.py
 Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 '''
@@ -16,8 +16,8 @@ Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查�
 '''
 # coding=utf-8
 import numpy as np
-from FaintAsteroidAstrometry.astrometry_net._corr_file_process import *
-from FaintAsteroidAstrometry.gaia._gaia import *
+from FaintAsteroidAstrometry.astrometry_net.corr_file_process import *
+from FaintAsteroidAstrometry.gaia.gaia import *
 
 from astropy.io import fits
 

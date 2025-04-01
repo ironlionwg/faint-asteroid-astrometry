@@ -2,7 +2,7 @@
 Author: ironlionwgHH huanghao_bnu@163.com
 Date: 2023-09-12 14:55:43
 LastEditors: HuangHao ironlionwg@outlook.com
-LastEditTime: 2025-03-10 14:33:38
+LastEditTime: 2025-04-01 15:47:51
 FilePath: /asteroid_observe/src/ccd_astrometry/_streak_process.py
 Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 '''
@@ -43,10 +43,10 @@ from astropy.coordinates import SkyCoord
 from tqdm import tqdm
 
 
-from FaintAsteroidAstrometry.ccd_astrometry._distortion import *
-from FaintAsteroidAstrometry.astrometry_net._using_astrometry import using_astrometry_net
-from FaintAsteroidAstrometry.astrometry_net._corr_file_process import corr_file
-from FaintAsteroidAstrometry.fit._fit_process import fit_hh
+from FaintAsteroidAstrometry.ccd_astrometry.distortion import *
+from FaintAsteroidAstrometry.astrometry_net.using_astrometry import using_astrometry_net
+from FaintAsteroidAstrometry.astrometry_net.corr_file_process import corr_file
+from FaintAsteroidAstrometry.fit.fit_process import fit_hh
 
 
 

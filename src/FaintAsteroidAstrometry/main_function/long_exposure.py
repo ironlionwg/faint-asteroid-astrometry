@@ -25,13 +25,13 @@ from astropy.coordinates import SkyCoord
 
 from FaintAsteroidAstrometry.main_function.stack_image import calculate_asteroid_x_y_pixel
 
-from FaintAsteroidAstrometry.horizon._horizon_file_process import HorizonFile
+from FaintAsteroidAstrometry.horizon.horizon_file_process import HorizonFile
 
 # from centroid_evaluation import *
 
-from FaintAsteroidAstrometry.fit._fit_process import fit_hh
+from FaintAsteroidAstrometry.fit.fit_process import fit_hh
 
-from FaintAsteroidAstrometry.ccd_astrometry._streak_process import streak_image
+from FaintAsteroidAstrometry.ccd_astrometry.streak_process import streak_image
 
 
 OUTPUT_CENTER_LENGTH = 100

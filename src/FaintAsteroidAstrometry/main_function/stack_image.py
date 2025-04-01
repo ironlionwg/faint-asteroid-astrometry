@@ -3,7 +3,7 @@ Author:
 ironlionwgHH huanghao_bnu@163.com
 Date: 2024-03-12 17:28:50
 LastEditors: HuangHao ironlionwg@outlook.com
-LastEditTime: 2025-03-10 16:43:32
+LastEditTime: 2025-04-01 15:49:26
 Description: 
         用于对短时曝光图像的叠加和天体测量计算
 Copyright (c) 2024 by ironlionwgHH huanghao_bnu@163.com, All Rights Reserved. 
@@ -30,11 +30,11 @@ import pandas as pd
 from astropy.coordinates import SkyCoord
 from astropy.stats import sigma_clipped_stats
 
-from FaintAsteroidAstrometry.astrometry_net._using_astrometry import using_astrometry_net
-from FaintAsteroidAstrometry.astrometry_net._corr_file_process import corr_file
-from FaintAsteroidAstrometry.horizon._horizon_file_process import HorizonFile
-from FaintAsteroidAstrometry.fit._fit_process import fit_hh
-from FaintAsteroidAstrometry.ccd_astrometry._distortion import calculate_distortion_convert, distrotion_spherical2xy, distrotion_xy2spherical
+from FaintAsteroidAstrometry.astrometry_net.using_astrometry import using_astrometry_net
+from FaintAsteroidAstrometry.astrometry_net.corr_file_process import corr_file
+from FaintAsteroidAstrometry.horizon.horizon_file_process import HorizonFile
+from FaintAsteroidAstrometry.fit.fit_process import fit_hh
+from FaintAsteroidAstrometry.ccd_astrometry.distortion import calculate_distortion_convert, distrotion_spherical2xy, distrotion_xy2spherical
 
 
 # from centroid_evaluation import *

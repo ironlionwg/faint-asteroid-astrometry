@@ -2,7 +2,7 @@
 Author: ironlionwgHH huanghao_bnu@163.com
 Date: 2024-01-09 14:44:33
 LastEditors: HuangHao ironlionwg@outlook.com
-LastEditTime: 2025-02-20 23:03:56
+LastEditTime: 2025-04-01 15:49:35
 Description: 
 
 Copyright (c) 2024 by ironlionwgHH huanghao_bnu@163.com, All Rights Reserved. 
@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from matplotlib import pyplot as plt
 import matplotlib.dates as mdates
 
-from FaintAsteroidAstrometry.horizon._horizon_file_process import HorizonFile
+from FaintAsteroidAstrometry.horizon.horizon_file_process import HorizonFile
 
 # 如果是一整年那么主要去生成星等、天空背景移动速率等，使用一小时间隔的文件
 # 如果是一个月的话，生成每天的观测星等、高度、仰角、TOM等信息，使用1min的间隔

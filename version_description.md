@@ -2,7 +2,7 @@
  * @Author: HuangHao ironlionwg@outlook.com
  * @Date: 2023-11-09 19:33:27
  * @LastEditors: HuangHao ironlionwg@outlook.com
- * @LastEditTime: 2024-08-12 02:19:13
+ * @LastEditTime: 2025-04-01 15:51:34
  * @Description: 
  * 
  * Copyright (c) 2023 by HuangHao ironlionwg@outlook.com, All Rights Reserved. 
@@ -21,13 +21,16 @@ Description
 
 
 # V0
-## V0.0.1
+## V0.0.3
+### V0.0.3.20250401_2
+- 增加了可以直接调用的函数，可以实现叠加功能，在/src/FASTA/common_use_function
+- 调整了代码的函数命名，去掉了每个函数文件前面的下划线
 ### V0.0.3.20240812
 **Software function**(What function has been added, moved):
 1. 在最后的叠加程序增加了log文件的书写 stack_image.py
 2. 在输出MPC报告格式文件的时候可以手动传入目标编号以及测站编号
 
-
+## V0.0.2
 ### V0.0.2.20240812
 **Software function**(What function has been added, moved):
 1. 修改了在完成长时间曝光图像处理后将星表交叉结果复制到output文件夹中的过程long_exposure.py
@@ -36,7 +39,7 @@ Description
 1. 需要进一步整理代码，编写注释
 2. 在图像处理过程中还需要对一些参数的设置进行进一步的研究，特别是在长曝光图像的处理上
 
-
+## V0.0.1
 ### V0.0.1.20240807
 **Software function**(What function has been added, moved):
 1. 在之前已经处理过了2016HO3观测数据并发表文章
