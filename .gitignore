@@ -7,7 +7,12 @@ test/
 # 忽略.vscode文件夹
 .vscode/
 
+# 忽略打包文件
+**/dist
+**/FaintAsteroidAstrometry.egg-info
+
 # 忽略参考性文件
-git_upload_method.md
+upload_method.md
 setup.py
 FASTA.yaml
+**/requirements.txt

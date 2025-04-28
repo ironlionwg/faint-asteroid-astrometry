@@ -1,36 +1,29 @@
+[project]
+name = "FaintAsteroidAstrometry"
+version = "0.0.3"
+
+authors = [
+  { name = "Huang Hao", email = "ironlionwg@outlook.com" },
+]
+
+dependencies = [
+    "astropy", "astroquery", "matplotlib", "numpy",
+    "pandas", "photutils", "Requests", "scipy",
+    "seaborn", "sep", "skyfield", "tqdm"
+]
+description = "A sofetware to make astrometry for faint asteroid/object using stacking method and trailed star extraction"
+readme = "README.md"
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools.packages.find]
-include = ["localaplace"]
-exclude = ["images", "test.py", ".gitignore"]
-
-[project]
-name = "localaplace"
-version = "0.0.1"
-urls = { text = "https://github.com/LSTM-Kirigaya" }
-authors = [
-    { name = 'lstm-kirigaya', email = 'xxxxxxxx@qq.com' }
-]
-description = "implement of local laplace filter algorithm"
-readme = "README.md"
-requires-python = ">=3.5"
-license = { text = "Apache 2.0" }
-keywords = [
-    'local laplace filter',
-    'local-laplace-filter',
-    'computer vision',
-    'tone mapping',
-    'image process'
-]
-classifiers = [
-    'Intended Audience :: Developers',
-    'Operating System :: OS Independent',
-    'Programming Language :: Python :: 3'
-]
-dependencies = [
-    'numpy',
-    'opencv-python',
-    'tqdm'
-]
+[project.urls]
+"Homepage" = "https://gitee.com/ironlionwg/faint-asteroid-astrometry"
+"Bug Tracker" = "https://gitee.com/ironlionwg/faint-asteroid-astrometry/issues"

@@ -2,7 +2,7 @@
  * @Author: HuangHao ironlionwg@outlook.com
  * @Date: 2023-11-09 19:33:27
  * @LastEditors: HuangHao ironlionwg@outlook.com
- * @LastEditTime: 2025-04-01 15:51:34
+ * @LastEditTime: 2025-04-28 15:55:29
  * @Description: 
  * 
  * Copyright (c) 2023 by HuangHao ironlionwg@outlook.com, All Rights Reserved. 
@@ -22,9 +22,13 @@ Description
 
 # V0
 ## V0.0.3
+### V0.0.3.20250428
+- 将匹配的星表文件输出结果增加了自行、视差以及视向速度的信息
+
 ### V0.0.3.20250401_2
 - 增加了可以直接调用的函数，可以实现叠加功能，在/src/FASTA/common_use_function
 - 调整了代码的函数命名，去掉了每个函数文件前面的下划线
+- 以此版本为基准进行了第一次pypi发布
 ### V0.0.3.20240812
 **Software function**(What function has been added, moved):
 1. 在最后的叠加程序增加了log文件的书写 stack_image.py

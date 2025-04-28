@@ -204,7 +204,7 @@ class GAIA_data():
         index_ra = corr_array['index_ra']
         index_dec = corr_array['index_dec']
         with open( output_file_name, "w") as crossmathing_cat_file:
-            crossmathing_cat_file.write("field_x,field_y,index_x,index_y,field_ra_corr,field_dec_corr,index_ra_corr,index_dec_corr,ra_real,dec_real,phot_g_mean_mag,phot_g_mean_flux\n")
+            crossmathing_cat_file.write("field_x,field_y,index_x,index_y,field_ra_corr,field_dec_corr,index_ra_corr,index_dec_corr,ra_real,dec_real,phot_g_mean_mag,phot_g_mean_flux,pm_ra/mas,pm_dec/mas,parallax/,rv/kms\n")
             # 进行筛选，.corr中的每一颗星,在所有夹角小于筛选标准中取最小值
             for i in range(len(index_ra)):
                 ra_corr = np.radians(index_ra[i]); dec_corr = np.radians(index_dec[i])
@@ -243,8 +243,10 @@ class GAIA_data():
                                                 (field_x[i], field_y[i], index_x[i], index_y[i]))
                     crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f, " % \
                                                 (field_ra[i], field_dec[i], index_ra[i], index_dec[i]))
-                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f\n" % \
+                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f," % \
                                                 (ra_real_epoch, dec_real_epoch, phot_g_mean_mag, phot_g_mean_flux))
+                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f\n" % \
+                                                (np.rad2deg(pm_ra)*3600*1000, np.rad2deg(pm_dec)*3600*1000, parallax, radial_v_km_s))
                     # print((ra_gaia-index_ra[i])*3600)
         
         # print(gaia_table["phot_g_mean_mag"])
