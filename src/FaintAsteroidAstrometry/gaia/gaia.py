@@ -136,6 +136,7 @@ class GAIA_data():
         radial_km_per_s = np.nan_to_num(np.array((gaia_table.get_results()["radial_velocity"])))
         phot_g_mean_mag = np.nan_to_num(np.array((gaia_table.get_results()["phot_g_mean_mag"])))
         phot_g_mean_flux = np.nan_to_num(np.array((gaia_table.get_results()["phot_g_mean_flux"])))
+        bp_rp = np.nan_to_num(np.array((gaia_table.get_results()["bp_rp"])))
         
         
 
@@ -143,7 +144,7 @@ class GAIA_data():
         # 转换至弧度单位
         ra = np.radians(ra); dec = np.radians(dec)
         pmra = np.radians(pmra/1e3/3600); pmdec = np.radians(pmdec/1e3/3600); 
-        coordinate_array = np.zeros((len(ra),9))
+        coordinate_array = np.zeros((len(ra),13))
         
         # 进行坐标转换
         for i in range(len(ra)):
@@ -161,6 +162,12 @@ class GAIA_data():
             coordinate_array[i][6] = epoch_to_convert
             coordinate_array[i][7] = phot_g_mean_mag[i]
             coordinate_array[i][8] = phot_g_mean_flux[i]
+            coordinate_array[i][9] = ra[i]
+            coordinate_array[i][10] = dec[i]
+            coordinate_array[i][11] = bp_rp[i]
+            coordinate_array[i][12] = epoch_mean[i]
+            
+            
         return coordinate_array
     
 
@@ -170,6 +177,7 @@ class GAIA_data():
     Log         :   
                     V1:     Basic function  /2022.12.12/
                     2024.03.11      输出结果增加phot_g_mean_mag和phot_g_mean_flux
+                    2025.04.29      修改了表头，增加了一些星表里的原始数据
     input       :  
                     corr_array              DataFrame   .corr星表,直接使用astropy.io.fit进行读取
                     corr_epoch              float       .corr星表的历元(utc，儒略日)
@@ -204,7 +212,16 @@ class GAIA_data():
         index_ra = corr_array['index_ra']
         index_dec = corr_array['index_dec']
         with open( output_file_name, "w") as crossmathing_cat_file:
-            crossmathing_cat_file.write("field_x,field_y,index_x,index_y,field_ra_corr,field_dec_corr,index_ra_corr,index_dec_corr,ra_real,dec_real,phot_g_mean_mag,phot_g_mean_flux,pm_ra/mas,pm_dec/mas,parallax/,rv/kms\n")
+            crossmathing_cat_file.write("%12s, %12s, %12s, %12s, " % \
+                                         ('field_x','field_y','index_x','index_y'))
+            crossmathing_cat_file.write("%15s, %15s, %15s, %15s, " % \
+                                         ('field_ra_corr','field_dec_corr','index_ra_corr','index_dec_corr'))
+            crossmathing_cat_file.write("%12s, %12s, " % \
+                                         ('ra_real','dec_real'))
+            crossmathing_cat_file.write("%12s, %12s, %12s, %15s, " % \
+                                         ('epoch_gaia','ra','dec','phot_g_mean_mag'))
+            crossmathing_cat_file.write("%12s, %12s, %12s, %12s, %12s\n" % \
+                                         ('pm_ra/mas','pm_dec/mas','parallax/mas','rv/kms','bp_rp'))
             # 进行筛选，.corr中的每一颗星,在所有夹角小于筛选标准中取最小值
             for i in range(len(index_ra)):
                 ra_corr = np.radians(index_ra[i]); dec_corr = np.radians(index_dec[i])
@@ -231,6 +248,10 @@ class GAIA_data():
                     radial_v_km_s = gaia_corr_coordinate_array[min_index][5]
                     phot_g_mean_mag = gaia_corr_coordinate_array[min_index][7]
                     phot_g_mean_flux = gaia_corr_coordinate_array[min_index][8]
+                    ra = gaia_corr_coordinate_array[min_index][9]
+                    dec = gaia_corr_coordinate_array[min_index][10]
+                    bp_rp = gaia_corr_coordinate_array[min_index][11]
+                    epoch_mean = gaia_corr_coordinate_array[min_index][12]
                     # print("parallax:",parallax)
                     # ra_real,dec_real = self.star_real_time_position_ICRS\
                     #     (ra_gaia_corr, dec_gaia_corr, pm_ra, pm_dec, observe_epoch, corr_epoch)
@@ -241,12 +262,15 @@ class GAIA_data():
                     # .corr中的数据
                     crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f, " % \
                                                 (field_x[i], field_y[i], index_x[i], index_y[i]))
-                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f, " % \
+                    crossmathing_cat_file.write("%15.10f, %15.10f, %15.10f, %15.10f, " % \
                                                 (field_ra[i], field_dec[i], index_ra[i], index_dec[i]))
-                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f," % \
-                                                (ra_real_epoch, dec_real_epoch, phot_g_mean_mag, phot_g_mean_flux))
-                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f\n" % \
-                                                (np.rad2deg(pm_ra)*3600*1000, np.rad2deg(pm_dec)*3600*1000, parallax, radial_v_km_s))
+                    
+                    crossmathing_cat_file.write("%12.6f, %12.6f, " % \
+                                                (ra_real_epoch, dec_real_epoch))
+                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %15.6f, " % \
+                                                (epoch_mean, np.rad2deg(ra), np.rad2deg(dec), phot_g_mean_mag))
+                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f, %12.6f\n" % \
+                                                (np.rad2deg(pm_ra)*3600*1000, np.rad2deg(pm_dec)*3600*1000, parallax, radial_v_km_s, bp_rp))
                     # print((ra_gaia-index_ra[i])*3600)
         
         # print(gaia_table["phot_g_mean_mag"])

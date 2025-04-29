@@ -3,7 +3,7 @@ Author:
 ironlionwgHH huanghao_bnu@163.com
 Date: 2024-03-12 17:28:50
 LastEditors: HuangHao ironlionwg@outlook.com
-LastEditTime: 2025-04-01 15:49:26
+LastEditTime: 2025-04-29 16:29:01
 Description: 
         用于对短时曝光图像的叠加和天体测量计算
 Copyright (c) 2024 by ironlionwgHH huanghao_bnu@163.com, All Rights Reserved. 
@@ -105,6 +105,7 @@ def calculate_asteroid_x_y_pixel(fit_name_no_suffix, horizon_file_pd: HorizonFil
                 
     Edition  :  Huang Hao/2023.06.19/
     Log      :  2024.03.15      指定最高阶次是3，超过后会有问题
+                2025.04.29      修改了一下读取交叉csv文件的方法，可以直接用更方便的列名读取某一列
     Input    :
                 
     Return   :
@@ -151,6 +152,7 @@ def calculate_asteroid_x_y_pixel(fit_name_no_suffix, horizon_file_pd: HorizonFil
 
     # ++++++++++++++++++++++++++++++++++++++++ 计算畸变 ++++++++++++++++++++++++++++++++++++++++
     gaia_pd = pd.read_csv(os.path.join(fit_file_path,"output_file/%s_cross_gaia_result.csv"%(fit_name_no_suffix)))
+    gaia_pd.columns = gaia_pd.columns.str.strip()   #去除空格
     ra_real_list = list(gaia_pd["ra_real"])
     dec_real_list = list(gaia_pd["dec_real"])
     x_field_list = list(gaia_pd["field_x"])

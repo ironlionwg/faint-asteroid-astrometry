@@ -2,7 +2,7 @@
  * @Author: HuangHao ironlionwg@outlook.com
  * @Date: 2023-11-09 19:33:27
  * @LastEditors: HuangHao ironlionwg@outlook.com
- * @LastEditTime: 2025-04-28 15:55:29
+ * @LastEditTime: 2025-04-29 16:29:46
  * @Description: 
  * 
  * Copyright (c) 2023 by HuangHao ironlionwg@outlook.com, All Rights Reserved. 
@@ -22,6 +22,8 @@ Description
 
 # V0
 ## V0.0.3
+### V0.0.3.20250429
+- 恒星匹配文件：重新整理了列内容以及文件的读取方式
 ### V0.0.3.20250428
 - 将匹配的星表文件输出结果增加了自行、视差以及视向速度的信息
 
