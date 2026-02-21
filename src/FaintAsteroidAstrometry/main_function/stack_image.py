@@ -3,7 +3,7 @@ Author:
 ironlionwgHH huanghao_bnu@163.com
 Date: 2024-03-12 17:28:50
 LastEditors: HuangHao ironlionwg@outlook.com
-LastEditTime: 2025-04-29 16:29:01
+LastEditTime: 2026-02-20 16:15:29
 Description: 
         用于对短时曝光图像的叠加和天体测量计算
 Copyright (c) 2024 by ironlionwgHH huanghao_bnu@163.com, All Rights Reserved. 
@@ -21,6 +21,7 @@ sys.path.append("/mnt/e/study/codefield/program/NEO/asteroid_observe/src")
 from matplotlib import pyplot as plt
 from scipy import interpolate
 import seaborn as sns
+from astropy.table import QTable
 from tqdm import tqdm
 from astropy.time import Time
 import os
@@ -42,7 +43,6 @@ from FaintAsteroidAstrometry.ccd_astrometry.distortion import calculate_distorti
 
 
 OUTPUT_CENTER_LENGTH = 100
-TELE_FOV_AM = 5
 
 FILE_NAME = "stack_image"
 
@@ -249,7 +249,7 @@ def generate_file_using_astrometry_gaia(fit_num_list, fit_file_path, horizon_fil
                                             scale_low_am = scale_low_am, scale_high_am = scale_high_am, radius_deg = radius_deg)
         pass
     
-def stack_short_exp(fit_num_list, fit_file_path, horizon_file,fit_name_no_suffix_to_fill):
+def stack_short_exp(fit_num_list, fit_file_path, horizon_file,fit_name_no_suffix_to_fill, log_file):
     '''
     Function :
                 叠加计算(使用已生成的astrometry文件和gaia的星表)
@@ -278,10 +278,22 @@ def stack_short_exp(fit_num_list, fit_file_path, horizon_file,fit_name_no_suffix
                                             astrometry_net_gaia_judge=False,
                                             input_gaia_data_judge=False)
         x_int = int(x); y_int = int(y)
-        # print(__name__,"fit_num:%d, int_x:%d, int_y:%d, ra:%.5f, dec:%.5f"%(fit_num,x_int, y_int, ra_deg, dec_deg))
+        print(__name__,"fit_num:%d, int_x:%d, int_y:%d, ra:%.5f, dec:%.5f"%(fit_num,x_int, y_int, ra_deg, dec_deg))
+        log_file.write("fit_num:%d, int_x:%d, int_y:%d, ra:%.5f, dec:%.5f\n"%(fit_num,x_int, y_int, ra_deg, dec_deg))
+        
         fit_hdul = fits.open(os.path.join(fit_file_path, "%s.fit")%(fit_name_no_suffix))
         fit_data_small = fit_hdul[0].data[y_int-100:y_int+100, x_int-100:x_int+100]
+        # ========== 数据清洗 ==========
+        # 计算均值和标准差
+        # mean = np.mean(fit_data_small)
+        # std = np.std(fit_data_small)
+        # # 计算图像的中值
+        # median_value = np.median(fit_data_small)
+        # # 找到大于 3σ 或小于 -3σ 的数据点并替换为中值
+        # fit_data_small[np.abs(fit_data_small - mean) > 0.1 * std] = median_value
         # print(np.shape(fit_data_small))
+        
+        
         fit_data_big = fit_hdul[0].data[y_int-300:y_int+300, x_int-300:x_int+300]
         # ++++++++++++++++++++++++++++++++++++++++ 保存每一张子图 ++++++++++++++++++++++++++++++++++++++++
         # print("save every sub fig!")
@@ -688,6 +700,7 @@ def stack_and_mpc_output(fit_num_list_list:list, fit_file_path:str, sb_horizon_f
                          target_id: str, obs_code_id: str,
                          need_to_stack: bool=True, 
                          manual_pix: bool = False, manual_x_pix: float = 0, manual_y_pix: float = 0,
+                         method: str = "modified", log_file_name: str = "astrometry_process_log_file.csv",
                          **kwargs):
     '''
     Function :
@@ -695,15 +708,18 @@ def stack_and_mpc_output(fit_num_list_list:list, fit_file_path:str, sb_horizon_f
     Description :
                 
     Edition  :  Huang Hao/2024.03.25/
-    Log      :
+    Log      :  2025.04.30  修改了输出结果文件信息及名称，增加了高斯定心方法
     Input    :
                 fit_num_list_list               list\n
                 fit_file_path                   str \n
                 sb_horizon_file                 HorizonFile\n
                 fit_name_no_suffix_to_fill      str\n
                 need_to_stack                   bool\n
+                method                                          使用的定心方法（"modified","gauss"）
                 **kwargs                                        修正矩方法的一些参数\n
                     mm_T_bkg_times                              选取定心区域的sigma clip的倍数\n
+                    gauss_pix_fit                               使用高斯方法拟合时相对图像中心周围的像素数范围
+                    
     Return   :
                 
     func used:
@@ -712,52 +728,65 @@ def stack_and_mpc_output(fit_num_list_list:list, fit_file_path:str, sb_horizon_f
                 
     '''
     print(("Processing %s"%(fit_file_path)).center(OUTPUT_CENTER_LENGTH+50,"+"))
-    T_bkg_times = kwargs.get('mm_T_bkg_times', 1)
-    
+    T_bkg_times = kwargs.get('mm_T_bkg_times', None)
+    gauss_pix_fit = kwargs.get('gauss_pix_fit', None)
     mpc_line_list = []
     
-    log_file = os.path.join(fit_file_path, "astrometry_process_log_file.csv")
+    log_file = os.path.join(fit_file_path, log_file_name)
     
     with open(log_file, "w") as log_file:
         for fit_num_list in fit_num_list_list:
             print((("               STACK ID from %d to %d               "%(fit_num_list[0], fit_num_list[-1])).\
                 center(OUTPUT_CENTER_LENGTH,"=")).center(OUTPUT_CENTER_LENGTH+50," "))
+            log_file.write("Asteroid Centroid Method: %s\n"%(method))
+            if T_bkg_times:
+                log_file.write("mm_T_bkg_times (选取定心区域的sigma clip的倍数): %4.1f\n"%(T_bkg_times))
+            if gauss_pix_fit:
+                log_file.write("gauss_pix_fit (使用高斯方法拟合时相对图像中心周围的像素数范围): %4d pix\n"%(gauss_pix_fit))
             log_file.write((("**STACK ID from %d to %d**\n"%(fit_num_list[0], fit_num_list[-1]))))
             if need_to_stack:
-                stack_short_exp(fit_num_list, fit_file_path, sb_horizon_file,fit_name_no_suffix_to_fill)
+                stack_short_exp(fit_num_list, fit_file_path, sb_horizon_file,fit_name_no_suffix_to_fill,log_file=log_file)
 
-            # ++++++++++++++++++++++++++++++++++++++++ 使用modified方法提取结果 ++++++++++++++++++++++++++++++++++++++++
-            from astropy.table import QTable
+            
             stack_sub_fit_path = os.path.join(fit_file_path, "stack_image")
             stack_sub_fit_name = "%d_%d_python_stack_small.fit"%(fit_num_list[0], fit_num_list[-1])
-            # ========== 输入图片信息并计算相关统计量 ==========
-            stacked_asteroid = stack_sub_image(stack_sub_fit_path, stack_sub_fit_name)
-            # ========== 步骤一：寻找peak point ==========
-            peak_tbl = QTable()
-            peak_tbl["x_peak"] = [100]; peak_tbl["y_peak"] = [100]; peak_tbl["peak_value"] = [1000]
-            # ========== 步骤二：寻找条纹并定心 ==========
-            x_center_list, y_center_list, amplitude_list = stacked_asteroid.find_streak_centroid(criterion_n=21, peak_tbl = peak_tbl, 
-                                                                                            extend_pixel=3, T_bkg_times=T_bkg_times)
+            if method == "modified":
+                # ++++++++++++++++++++++++++++++++++++++++ 使用modified方法提取结果 ++++++++++++++++++++++++++++++++++++++++
+                # ========== 输入图片信息并计算相关统计量 ==========
+                stacked_asteroid = stack_sub_image(stack_sub_fit_path, stack_sub_fit_name)
+                # ========== 步骤一：寻找peak point ==========
+                peak_tbl = QTable()
+                peak_tbl["x_peak"] = [100]; peak_tbl["y_peak"] = [100]; peak_tbl["peak_value"] = [1000]
+                # ========== 步骤二：寻找条纹并定心 ==========
+                x_center_list, y_center_list, amplitude_list = stacked_asteroid.find_streak_centroid(criterion_n=21, peak_tbl = peak_tbl, 
+                                                                                                extend_pixel=3, T_bkg_times=T_bkg_times)
+                x_pix = x_center_list[0]
+                y_pix = y_center_list[0]
             
+            elif method == "gauss":
+                x, y, img, img_fit, img_res, xcenter, ycenter, sigmaX, sigmaY, amp, offset, FWHM_x, FWHM_y = \
+                    fit_stack(os.path.join(stack_sub_fit_path, stack_sub_fit_name), gauss_pix_fit)
+                x_pix = xcenter
+                y_pix = ycenter
+            else:
+                raise ValueError(f"Check the centroid method of asteroid: in \'modified\', \'gauss\'")
             if manual_pix:
                 x_pix = manual_x_pix
                 y_pix = manual_y_pix
-            else:
-                x_pix = x_center_list[0]
-                y_pix = y_center_list[0]
             # ========== 计算偏移量 ==========
             x_bias = x_pix - 100
             y_bias = y_pix - 100
+            print("x_center = %.2f, y_center = %.2f\nx_bias = %.2f, y_bias = %.2f"%(x_pix, y_pix, x_bias,y_bias))
             d_racosdec_as, ddec_as, ra_new_deg, dec_new_deg, mpc_report_line =\
                         calculate_ra_dec_difference_mpc_report(fit_num_list, fit_file_path, 
                                                             sb_horizon_file, x_bias, y_bias,fit_name_no_suffix_to_fill,
                                                             target_id=target_id, obs_code_id=obs_code_id)
             # print(np.sqrt(d_racosdec_as**2 + ddec_as**2))
-            log_file.write("x = %6.2f, y = %6.2f, dra = %3.2f\", ddec = %3.2f\"\n"%
-                (x_pix, y_pix, d_racosdec_as, ddec_as))
+            log_file.write("x = %6.2f, y = %6.2f, dra = %3.2f\", ddec = %3.2f\", ra = %10.6f, dec = %10.6f\n"%
+                (x_pix, y_pix, d_racosdec_as, ddec_as, ra_new_deg, dec_new_deg))
             log_file.write("%s\n"%(mpc_report_line))
-            print("x = %6.2f, y = %6.2f, dra = %3.2f\", ddec = %3.2f\"\n"%
-                (x_pix, y_pix, d_racosdec_as, ddec_as))
+            print("x = %6.2f, y = %6.2f, dra = %3.2f\", ddec = %3.2f\", ra = %10.6f, dec = %10.6f\n"%
+                (x_pix, y_pix, d_racosdec_as, ddec_as, ra_new_deg, dec_new_deg))
             print("%s\n"%(mpc_report_line))
             # print("ra_ast = %f, dec_ast = %f"%(ra_new_deg, dec_new_deg))
             mpc_line_list.append(mpc_report_line)

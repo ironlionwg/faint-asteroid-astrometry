@@ -2,7 +2,7 @@
  * @Author: HuangHao ironlionwg@outlook.com
  * @Date: 2023-11-09 19:33:27
  * @LastEditors: HuangHao ironlionwg@outlook.com
- * @LastEditTime: 2025-04-29 16:29:46
+ * @LastEditTime: 2026-02-21 15:59:27
  * @Description: 
  * 
  * Copyright (c) 2023 by HuangHao ironlionwg@outlook.com, All Rights Reserved. 
@@ -22,6 +22,9 @@ Description
 
 # V0
 ## V0.0.3
+### V0.0.3.20250529
+- 将交叉文件输出增添FLUX，BACKGROUND列，可以用此信息与星等进行比对；也给出了交叉星表之间的距离
+
 ### V0.0.3.20250429
 - 恒星匹配文件：重新整理了列内容以及文件的读取方式
 ### V0.0.3.20250428

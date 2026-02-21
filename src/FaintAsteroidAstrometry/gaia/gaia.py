@@ -198,8 +198,8 @@ class GAIA_data():
                     self.conver_gaia_coordinate_to_epoch()
     '''
     def crossmatching_corr(self, corr_array, corr_epoch, observe_epoch, gaia_table, cross_criterion, output_file_name):
-        cross_criterion = np.radians(cross_criterion/3600)
-        # print("hrer: cross matching")
+        cross_criterion_rad = np.radians(cross_criterion/3600)
+        # print("here: cross matching")
         gaia_corr_coordinate_array = self.conver_gaia_coordinate_to_epoch(gaia_table, corr_epoch)
         # print("hrer,\n\n\n")
         # 提取.corr信息
@@ -211,17 +211,21 @@ class GAIA_data():
         field_dec = corr_array['field_dec']
         index_ra = corr_array['index_ra']
         index_dec = corr_array['index_dec']
+        flux_corr = corr_array['FLUX']
+        background_corr = corr_array['BACKGROUND']
+        
         with open( output_file_name, "w") as crossmathing_cat_file:
             crossmathing_cat_file.write("%12s, %12s, %12s, %12s, " % \
                                          ('field_x','field_y','index_x','index_y'))
-            crossmathing_cat_file.write("%15s, %15s, %15s, %15s, " % \
-                                         ('field_ra_corr','field_dec_corr','index_ra_corr','index_dec_corr'))
+            crossmathing_cat_file.write("%15s, %15s, %15s, %15s, %15s, %15s, " % \
+                                         ('field_ra_corr','field_dec_corr','index_ra_corr','index_dec_corr', "FLUX", "BACKGROUND"))
+            
             crossmathing_cat_file.write("%12s, %12s, " % \
                                          ('ra_real','dec_real'))
             crossmathing_cat_file.write("%12s, %12s, %12s, %15s, " % \
                                          ('epoch_gaia','ra','dec','phot_g_mean_mag'))
-            crossmathing_cat_file.write("%12s, %12s, %12s, %12s, %12s\n" % \
-                                         ('pm_ra/mas','pm_dec/mas','parallax/mas','rv/kms','bp_rp'))
+            crossmathing_cat_file.write("%12s, %12s, %12s, %12s, %12s, %12s\n" % \
+                                         ('pm_ra/mas','pm_dec/mas','parallax/mas','rv/kms','bp_rp','cross \"'))
             # 进行筛选，.corr中的每一颗星,在所有夹角小于筛选标准中取最小值
             for i in range(len(index_ra)):
                 ra_corr = np.radians(index_ra[i]); dec_corr = np.radians(index_dec[i])
@@ -238,8 +242,10 @@ class GAIA_data():
                         angle_tem.append(angle_value)
                         angle_index.append(j)
                 # 判断是否存在小于筛选标准的值
-                if any(np.array(angle_tem) < cross_criterion):
+                if any(np.array(angle_tem) < cross_criterion_rad):
                     min_index = angle_index[angle_tem.index(min(angle_tem))]
+                    min_cross_angle_rad = min(angle_tem)
+                    min_cross_angle_as = np.rad2deg(min_cross_angle_rad)*3600
                     ra_gaia_corr = gaia_corr_coordinate_array[min_index][0]
                     dec_gaia_corr = gaia_corr_coordinate_array[min_index][1]
                     pm_ra = gaia_corr_coordinate_array[min_index][2]
@@ -262,15 +268,15 @@ class GAIA_data():
                     # .corr中的数据
                     crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f, " % \
                                                 (field_x[i], field_y[i], index_x[i], index_y[i]))
-                    crossmathing_cat_file.write("%15.10f, %15.10f, %15.10f, %15.10f, " % \
-                                                (field_ra[i], field_dec[i], index_ra[i], index_dec[i]))
+                    crossmathing_cat_file.write("%15.10f, %15.10f, %15.10f, %15.10f, %15f, %15f, " % \
+                                                (field_ra[i], field_dec[i], index_ra[i], index_dec[i], flux_corr[i], background_corr[i]))
                     
                     crossmathing_cat_file.write("%12.6f, %12.6f, " % \
                                                 (ra_real_epoch, dec_real_epoch))
-                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %15.6f, " % \
+                    crossmathing_cat_file.write("%12.6f, %12.8f, %12.8f, %15.6f, " % \
                                                 (epoch_mean, np.rad2deg(ra), np.rad2deg(dec), phot_g_mean_mag))
-                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f, %12.6f\n" % \
-                                                (np.rad2deg(pm_ra)*3600*1000, np.rad2deg(pm_dec)*3600*1000, parallax, radial_v_km_s, bp_rp))
+                    crossmathing_cat_file.write("%12.6f, %12.6f, %12.6f, %12.6f, %12.6f, %12.6f\n" % \
+                                                (np.rad2deg(pm_ra)*3600*1000, np.rad2deg(pm_dec)*3600*1000, parallax, radial_v_km_s, bp_rp, min_cross_angle_as))
                     # print((ra_gaia-index_ra[i])*3600)
         
         # print(gaia_table["phot_g_mean_mag"])
